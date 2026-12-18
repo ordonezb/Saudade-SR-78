@@ -2,12 +2,25 @@ import { useEffect, useState, type CSSProperties } from "react";
 
 import { ExportDialog } from "@/components/drum/ExportDialog";
 import { Knob } from "@/components/drum/Knob";
+import { RotateOverlay } from "@/components/drum/RotateOverlay";
+import { SamplePool } from "@/components/drum/SamplePool";
 import { useDrumMachine } from "@/hooks/use-drum-machine";
 import { APP_NAME, APP_TAGLINE } from "@/lib/drum/brand";
 import { INTERVALS, NOTE_NAMES, type IntervalId } from "@/lib/drum/drone";
 import { FACTORY_PRESETS } from "@/lib/drum/presets";
+import {
+  DEFAULT_SOUNDS,
+  KITS,
+  SOUNDS,
+  SOUND_GROUPS,
+  findSound,
+  kitIdOf,
+  sampleIdOf,
+  sampleSoundId,
+} from "@/lib/drum/sounds";
 import { BPM_MAX, BPM_MIN, SWING_MAX } from "@/lib/drum/timing";
 import { SIGNATURES, SIGNATURE_IDS, TRACKS, type StepValue } from "@/lib/drum/types";
+import { lockLandscape } from "@/lib/orientation";
 
 const STEP_STATE: Record<StepValue, string> = { 0: "off", 1: "on", 2: "accent" };
 const percent = (v: number) => `${Math.round(v * 100)}%`;
@@ -21,6 +34,23 @@ export function DrumMachine() {
   const gridStyle = { "--n": sig.steps } as CSSProperties;
 
   const [exportOpen, setExportOpen] = useState(false);
+  const [samplesOpen, setSamplesOpen] = useState(false);
+  const kitId = kitIdOf(pattern.sounds);
+
+  // On phones, ask for landscape on the first touch and whenever fullscreen starts.
+  useEffect(() => {
+    if (!window.matchMedia("(pointer: coarse)").matches) return;
+    const onTouch = () => void lockLandscape(false);
+    const onFullscreen = () => {
+      if (document.fullscreenElement) void lockLandscape(false);
+    };
+    window.addEventListener("pointerdown", onTouch, { once: true });
+    document.addEventListener("fullscreenchange", onFullscreen);
+    return () => {
+      window.removeEventListener("pointerdown", onTouch);
+      document.removeEventListener("fullscreenchange", onFullscreen);
+    };
+  }, []);
   const [bpmText, setBpmText] = useState(String(pattern.bpm));
   useEffect(() => setBpmText(String(pattern.bpm)), [pattern.bpm]);
 
@@ -30,11 +60,11 @@ export function DrumMachine() {
     else setBpmText(String(pattern.bpm));
   };
 
-  // Spacebar starts and stops, except while typing or with the export panel open.
+  // Spacebar starts and stops, except while typing or with a panel open.
   const { togglePlay } = m;
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.code !== "Space" || e.repeat || exportOpen) return;
+      if (e.code !== "Space" || e.repeat || exportOpen || samplesOpen) return;
       const el = e.target as HTMLElement | null;
       const tag = el?.tagName;
       if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA" || el?.isContentEditable) {
@@ -45,7 +75,7 @@ export function DrumMachine() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [togglePlay, exportOpen]);
+  }, [togglePlay, exportOpen, samplesOpen]);
 
   const beat =
     currentStep < 0
@@ -59,16 +89,16 @@ export function DrumMachine() {
         <div className="wood" data-side="left" aria-hidden="true" />
         <div className="chassis">
           {/* ---------------- top: brand, display, transport ---------------- */}
-          <header className="flex flex-wrap items-center gap-x-5 gap-y-3">
+          <header className="machine-top flex flex-wrap items-center gap-x-5 gap-y-3 compact:gap-x-3 compact:gap-y-1.5">
             <div className="flex flex-col gap-1.5">
-              <div className="brand-stripes" aria-hidden="true">
+              <div className="brand-stripes compact:hidden" aria-hidden="true">
                 <span style={{ background: "var(--cap-red)" }} />
                 <span style={{ background: "var(--cap-orange)" }} />
                 <span style={{ background: "var(--cap-yellow)" }} />
                 <span style={{ background: "var(--cap-cream)" }} />
               </div>
-              <div className="brand text-xl sm:text-2xl">{APP_NAME}</div>
-              <div className="silk">{APP_TAGLINE}</div>
+              <div className="brand text-xl sm:text-2xl compact:text-sm">{APP_NAME}</div>
+              <div className="silk compact:hidden">{APP_TAGLINE}</div>
             </div>
 
             <div className="led-display order-last w-full min-w-0 flex-1 sm:order-none sm:w-auto">
@@ -95,7 +125,7 @@ export function DrumMachine() {
               </div>
             </div>
 
-            <div className="ml-auto flex items-center gap-3">
+            <div className="ml-auto flex items-center gap-3 compact:gap-2">
               <button
                 type="button"
                 className="hw-btn"
@@ -114,6 +144,15 @@ export function DrumMachine() {
                 className="hw-btn"
                 data-size="lg"
                 data-tone="dark"
+                onClick={() => setSamplesOpen(true)}
+              >
+                Samples
+              </button>
+              <button
+                type="button"
+                className="hw-btn"
+                data-size="lg"
+                data-tone="dark"
                 onClick={() => setExportOpen(true)}
               >
                 Export
@@ -123,7 +162,7 @@ export function DrumMachine() {
 
           {/* ---------------- control strip ---------------- */}
           <div className="grid grid-cols-2 gap-2 lg:grid-cols-[minmax(0,1.5fr)_auto_auto_minmax(0,1.5fr)]">
-            <section className="module col-span-2 flex items-center gap-3 lg:col-span-1">
+            <section className="module col-span-2 flex items-center gap-3 lg:col-span-1 compact:col-span-1">
               <span className="silk module-title">Tempo</span>
               <input
                 className="hw-field w-16 text-center"
@@ -221,7 +260,7 @@ export function DrumMachine() {
               />
             </section>
 
-            <section className="module col-span-2 flex flex-col justify-center gap-2 lg:col-span-1">
+            <section className="module col-span-2 flex flex-col justify-center gap-2 lg:col-span-1 compact:col-span-1">
               <span className="silk module-title">Pattern memory</span>
               <div className="flex gap-2">
                 <select
@@ -325,6 +364,26 @@ export function DrumMachine() {
             </div>
 
             <div className="flex items-center gap-2">
+              <span className="silk" data-lit={drone.mode === "warm"}>
+                Warm
+              </span>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={drone.mode === "cello"}
+                aria-label="Cello drone sound"
+                title="Drone sound: warm or bowed cello"
+                className="hw-switch"
+                onClick={() => m.setDrone({ mode: drone.mode === "cello" ? "warm" : "cello" })}
+              >
+                <span className="hw-switch-lever" />
+              </button>
+              <span className="silk" data-lit={drone.mode === "cello"}>
+                Cello
+              </span>
+            </div>
+
+            <div className="flex items-center gap-2">
               <span className="silk">Root</span>
               <select
                 className="hw-field"
@@ -422,9 +481,25 @@ export function DrumMachine() {
           {/* ---------------- sequencer ---------------- */}
           <section className="module" aria-label="Sequencer">
             <span className="silk module-title">Rhythm · click a step: off → on → accent</span>
+            <div className="mb-1 flex items-center gap-2">
+              <span className="silk">Kit</span>
+              <select
+                className="hw-field"
+                aria-label="Kit preset"
+                value={kitId ?? ""}
+                onChange={(e) => m.loadKit(e.target.value)}
+              >
+                {kitId === null && <option value="">— custom —</option>}
+                {KITS.map((k) => (
+                  <option key={k.id} value={k.id}>
+                    {k.name}
+                  </option>
+                ))}
+              </select>
+            </div>
             <div className="track-row seq-head">
               <div className="track-controls silk text-center">
-                <span className="text-left">Instrument</span>
+                <span className="seq-head-sound text-left">Sound</span>
                 <span>M</span>
                 <span>S</span>
                 <span>Vol</span>
@@ -449,12 +524,18 @@ export function DrumMachine() {
               const params = pattern.tracks[t];
               const row = pattern.steps[t];
               if (!params || !row) return null;
+              const sound = pattern.sounds[t] ?? DEFAULT_SOUNDS[t] ?? "";
+              const sampleId = sampleIdOf(sound);
+              const known =
+                sampleId === null
+                  ? findSound(sound) !== undefined
+                  : m.samples.some((s) => s.id === sampleId);
               return (
                 <div className="track-row" key={track.id}>
                   <div className="track-controls">
                     <button
                       type="button"
-                      className="hw-btn justify-start"
+                      className="hw-btn track-preview"
                       data-size="xs"
                       data-tone="dark"
                       aria-label={`Play ${track.name}`}
@@ -462,8 +543,33 @@ export function DrumMachine() {
                       onClick={() => m.preview(t)}
                     >
                       <span className="font-display text-led-amber">{track.short}</span>
-                      <span className="truncate">{track.name}</span>
                     </button>
+                    <select
+                      className="hw-field track-sound"
+                      aria-label={`${track.name} sound`}
+                      value={sound}
+                      onChange={(e) => m.setSound(t, e.target.value)}
+                    >
+                      {!known && <option value={sound}>Missing sample</option>}
+                      {SOUND_GROUPS.map((g) => (
+                        <optgroup key={g.category} label={g.label}>
+                          {SOUNDS.filter((d) => d.category === g.category).map((d) => (
+                            <option key={d.id} value={d.id}>
+                              {d.name}
+                            </option>
+                          ))}
+                        </optgroup>
+                      ))}
+                      {m.samples.length > 0 && (
+                        <optgroup label="Custom Samples">
+                          {m.samples.map((smp) => (
+                            <option key={smp.id} value={sampleSoundId(smp.id)}>
+                              {smp.name}
+                            </option>
+                          ))}
+                        </optgroup>
+                      )}
+                    </select>
                     <button
                       type="button"
                       className="hw-btn"
@@ -557,7 +663,7 @@ export function DrumMachine() {
           <footer className="silk flex flex-wrap justify-between gap-x-6 gap-y-1 px-1">
             <span>Space: play / stop</span>
             <span>Knobs: drag up / down · double-click to reset</span>
-            <span>Analog synthesis · no samples</span>
+            <span>Analog synthesis · plus your own samples</span>
           </footer>
         </div>
         <div className="wood" data-side="right" aria-hidden="true" />
@@ -570,6 +676,16 @@ export function DrumMachine() {
         master={master}
         drone={drone}
       />
+      <SamplePool
+        open={samplesOpen}
+        onOpenChange={setSamplesOpen}
+        samples={m.samples}
+        onAdd={m.addSamples}
+        onRename={m.renameSample}
+        onDelete={m.removeSample}
+        onPreview={m.auditionSample}
+      />
+      <RotateOverlay />
     </main>
   );
 }

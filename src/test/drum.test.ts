@@ -11,7 +11,16 @@ import {
 } from "@/lib/drum/export";
 import { DEFAULT_PATTERN, FACTORY_PRESETS } from "@/lib/drum/presets";
 import { generateRandom } from "@/lib/drum/random";
-import { sanitizePattern } from "@/lib/drum/storage";
+import { isAcceptedSample, sampleLength, sampleNameFromFile } from "@/lib/drum/samples";
+import {
+  DEFAULT_SOUNDS,
+  KITS,
+  SOUNDS,
+  defaultSounds,
+  kitIdOf,
+  sampleSoundId,
+} from "@/lib/drum/sounds";
+import { sanitizeDrone, sanitizePattern } from "@/lib/drum/storage";
 import {
   audibleTracks,
   clampBpm,
@@ -25,6 +34,7 @@ import {
   tapTempo,
 } from "@/lib/drum/timing";
 import { SIGNATURES, SIGNATURE_IDS, TRACKS, type Pattern } from "@/lib/drum/types";
+import { VOICES } from "@/lib/drum/voices";
 
 function blank(overrides: Partial<Pattern> = {}): Pattern {
   return {
@@ -36,6 +46,7 @@ function blank(overrides: Partial<Pattern> = {}): Pattern {
     swing: 0,
     steps: emptySteps(),
     tracks: defaultTracks(),
+    sounds: defaultSounds(),
     ...overrides,
   };
 }
@@ -250,11 +261,129 @@ describe("analog drone", () => {
     expect(ratio("fourth")).toBeCloseTo(2 ** (5 / 12), 5);
     expect(ratio("maj3")).toBeCloseTo(2 ** (4 / 12), 5);
     expect(ratio("min3")).toBeCloseTo(2 ** (3 / 12), 5);
+    expect(ratio("maj7")).toBeCloseTo(2 ** (11 / 12), 5);
+    expect(ratio("min7")).toBeCloseTo(2 ** (10 / 12), 5);
   });
 
   it("opens the filter from dark to bright", () => {
     expect(toneCutoff(0)).toBeCloseTo(140);
     expect(toneCutoff(1)).toBeCloseTo(5200);
     expect(toneCutoff(0.5)).toBeGreaterThan(toneCutoff(0.2));
+  });
+});
+
+describe("drone sound mode", () => {
+  it("starts warm and remembers cello", () => {
+    expect(DEFAULT_DRONE.mode).toBe("warm");
+    expect(sanitizeDrone({ mode: "cello" }).mode).toBe("cello");
+    expect(sanitizeDrone({ mode: "banjo" }).mode).toBe("warm");
+    expect(sanitizeDrone({ interval: "maj7" }).interval).toBe("maj7");
+  });
+});
+
+describe("sound library", () => {
+  it("has at least 20 built-in sounds, each with a synthesized voice", () => {
+    expect(SOUNDS.length).toBeGreaterThanOrEqual(20);
+    expect(new Set(SOUNDS.map((s) => s.id)).size).toBe(SOUNDS.length);
+    for (const s of SOUNDS) expect(typeof VOICES[s.id]).toBe("function");
+  });
+
+  it("includes the named kicks, snares, percussion and hats", () => {
+    const names = SOUNDS.map((s) => s.name);
+    for (const n of [
+      "808 Deep",
+      "CR-78 Soft",
+      "Folk Thump",
+      "Lo-Fi Punch",
+      "808 Crisp",
+      "Brush Snare",
+      "Tight Rim Snare",
+      "Vintage Clap",
+      "Claves",
+      "Woodblock",
+      "Rimshot",
+      "Cabasa",
+      "Shaker",
+      "Maracas",
+      "Tambourine",
+      "Cowbell",
+      "Low Conga",
+      "High Conga",
+      "Bongo",
+      "Guiro",
+      "Closed HH",
+      "Open HH",
+      "Pedal HH",
+      "Brush Ride",
+    ]) {
+      expect(names).toContain(n);
+    }
+  });
+
+  it("offers four kits that each load a sound on all 8 tracks", () => {
+    expect(KITS.map((k) => k.name)).toEqual([
+      "Bossa CR-78",
+      "Classic 808",
+      "Acoustic Folk",
+      "Lo-Fi Tape",
+    ]);
+    const ids = new Set(SOUNDS.map((s) => s.id));
+    for (const k of KITS) {
+      expect(k.sounds).toHaveLength(TRACKS.length);
+      for (const s of k.sounds) expect(ids.has(s)).toBe(true);
+      expect(kitIdOf(k.sounds)).toBe(k.id);
+    }
+    expect(kitIdOf(DEFAULT_PATTERN.sounds)).toBe("bossa-cr78");
+    expect(kitIdOf(["clap", ...DEFAULT_SOUNDS.slice(1)])).toBeNull();
+  });
+
+  it("writes the swapped sound's own note to MIDI, and the track's note for a sample", () => {
+    const p = blank();
+    p.steps[0]![0] = 1;
+    p.steps[1]![0] = 1;
+    p.sounds[0] = "clap";
+    p.sounds[1] = sampleSoundId("abc");
+    expect(
+      noteOns(buildMidi(p, 1))
+        .map((e) => e[1])
+        .sort(),
+    ).toEqual([38, 39]);
+  });
+
+  it("keeps a track's sound through save and load, and repairs unknown ones", () => {
+    const p = blank();
+    p.sounds[2] = "cowbell";
+    p.sounds[3] = sampleSoundId("abc");
+    const back = sanitizePattern(JSON.parse(JSON.stringify(p)));
+    expect(back?.sounds).toEqual(p.sounds);
+    const old = sanitizePattern({ id: "x", name: "N", signature: "4/4", sounds: ["nope"] });
+    expect(old?.sounds).toEqual(DEFAULT_SOUNDS);
+  });
+});
+
+describe("custom samples", () => {
+  it("accepts only wav, mp3 and ogg files", () => {
+    expect(isAcceptedSample({ name: "Snare 01.WAV", type: "" })).toBe(true);
+    expect(isAcceptedSample({ name: "clap.mp3", type: "audio/mpeg" })).toBe(true);
+    expect(isAcceptedSample({ name: "hat.ogg", type: "audio/ogg" })).toBe(true);
+    expect(isAcceptedSample({ name: "notes.txt", type: "text/plain" })).toBe(false);
+    expect(isAcceptedSample({ name: "photo.png", type: "image/png" })).toBe(false);
+  });
+
+  it("names a sample after its file", () => {
+    expect(sampleNameFromFile("My Snare 01.wav")).toBe("My Snare 01");
+    expect(sampleNameFromFile(".wav")).toBe("Sample");
+  });
+
+  it("plays the whole sample at the default decay and fades it early below that", () => {
+    expect(sampleLength(1, 1, 0.5)).toBe(1);
+    expect(sampleLength(1, 1, 1)).toBe(1);
+    expect(sampleLength(1, 1, 0.25)).toBeCloseTo(0.25);
+    expect(sampleLength(1, 1, 0)).toBeCloseTo(0.02);
+  });
+
+  it("plays a sample shorter when it is tuned up", () => {
+    expect(sampleLength(1, 2, 0.5)).toBeCloseTo(0.5);
+    expect(sampleLength(1, 0.5, 0.5)).toBeCloseTo(2);
   });
 });

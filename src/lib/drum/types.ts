@@ -47,8 +47,6 @@ export const TRACKS: readonly TrackDef[] = [
 ];
 
 export const TRACK_COUNT = TRACKS.length;
-export const TRACK_CHH = 3;
-export const TRACK_OHH = 4;
 
 export interface TrackParams {
   /** 0..1 */
@@ -72,6 +70,8 @@ export interface Pattern {
   /** [track][step], each row MAX_STEPS long */
   steps: StepValue[][];
   tracks: TrackParams[];
+  /** Sound id per track: a built-in sound from sounds.ts or an uploaded sample. */
+  sounds: string[];
 }
 
 export interface MasterParams {

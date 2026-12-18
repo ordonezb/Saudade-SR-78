@@ -1,5 +1,13 @@
-import { ACCENT_LEVEL, buildChain, scheduleStep, triggerOnChain, type Chain } from "./audio";
+import {
+  ACCENT_LEVEL,
+  buildChain,
+  scheduleStep,
+  triggerOnChain,
+  triggerVoice,
+  type Chain,
+} from "./audio";
 import { createDrone, type DroneNodes, type DroneParams } from "./drone";
+import { DEFAULT_SOUNDS } from "./sounds";
 import { stepDuration, swingOffset } from "./timing";
 import { SIGNATURES, type MasterParams, type Pattern } from "./types";
 
@@ -102,17 +110,44 @@ export class DrumEngine {
     return step;
   }
 
-  /** Auditions one track. */
-  preview(track: number): void {
+  /** Auditions one track, with its own sound or one that is about to be loaded on it. */
+  preview(track: number, soundId?: string): void {
     const { ctx, chain } = this.ensure();
-    const p = this.getState().pattern.tracks[track];
-    if (p) triggerOnChain(chain, track, ctx.currentTime + 0.005, ACCENT_LEVEL, p);
+    const { pattern } = this.getState();
+    const p = pattern.tracks[track];
+    const sound = soundId ?? pattern.sounds[track] ?? DEFAULT_SOUNDS[track];
+    if (p && sound) triggerOnChain(chain, track, sound, ctx.currentTime + 0.005, ACCENT_LEVEL, p);
+  }
+
+  /** Plays a sound on its own, in the centre, as it is before any track settings. */
+  audition(soundId: string): void {
+    const { ctx, chain } = this.ensure();
+    triggerVoice(chain.ctx, chain.droneIn, soundId, ctx.currentTime + 0.005, ACCENT_LEVEL, {
+      volume: 0.8,
+      pitch: 0,
+      decay: 0.5,
+      mute: false,
+      solo: false,
+    });
+  }
+
+  private releaseDrone(fade: number): void {
+    if (!this.drone || !this.ctx) return;
+    const now = this.ctx.currentTime;
+    const g = this.drone.gate.gain;
+    g.cancelScheduledValues(now);
+    g.setValueAtTime(g.value, now);
+    g.linearRampToValueAtTime(0, now + fade);
+    this.drone.stop(now + fade + 0.1);
+    this.drone = null;
   }
 
   /** Switches the drone on or off and follows its controls. Turning it on needs a user gesture. */
   setDrone(d: DroneParams): void {
     if (d.on) {
       const { ctx, chain } = this.ensure();
+      // WARM and CELLO are different circuits: crossfade to a new one.
+      if (this.drone && this.drone.mode !== d.mode) this.releaseDrone(0.25);
       if (!this.drone) {
         const now = ctx.currentTime;
         this.drone = createDrone(ctx, chain.droneIn, d, now);
@@ -121,14 +156,8 @@ export class DrumEngine {
       } else {
         this.drone.update(d, true);
       }
-    } else if (this.drone && this.ctx) {
-      const now = this.ctx.currentTime;
-      const g = this.drone.gate.gain;
-      g.cancelScheduledValues(now);
-      g.setValueAtTime(g.value, now);
-      g.linearRampToValueAtTime(0, now + 0.4);
-      this.drone.stop(now + 0.5);
-      this.drone = null;
+    } else {
+      this.releaseDrone(0.4);
     }
   }
 

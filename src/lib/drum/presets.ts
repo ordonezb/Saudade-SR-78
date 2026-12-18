@@ -1,3 +1,4 @@
+import { KITS, defaultSounds } from "./sounds";
 import { defaultTracks, emptyRow } from "./timing";
 import { TRACKS, type Pattern, type SignatureId, type StepValue } from "./types";
 
@@ -17,6 +18,8 @@ interface PresetSpec {
   signature: SignatureId;
   bpm: number;
   swing: number;
+  /** Kit id; the original Bossa CR-78 sounds when left out. */
+  kit?: string;
   /** keyed by track id */
   rows: Record<string, string>;
   tune?: Record<string, { pitch?: number; decay?: number; volume?: number }>;
@@ -41,6 +44,7 @@ function build(spec: PresetSpec): Pattern {
     swing: spec.swing,
     steps: TRACKS.map((t) => row(spec.rows[t.id] ?? "")),
     tracks,
+    sounds: [...(KITS.find((k) => k.id === spec.kit)?.sounds ?? defaultSounds())],
   };
 }
 
@@ -67,6 +71,7 @@ const PRESET_SPECS: PresetSpec[] = [
     signature: "3/4",
     bpm: 96,
     swing: 10,
+    kit: "acoustic-folk",
     rows: {
       kick: "X...........",
       rim: "....x...x...",
@@ -81,6 +86,7 @@ const PRESET_SPECS: PresetSpec[] = [
     signature: "4/4",
     bpm: 84,
     swing: 20,
+    kit: "classic-808",
     rows: {
       kick: "X.....x...x.....",
       snare: "....X.......X...",
@@ -112,6 +118,7 @@ const PRESET_SPECS: PresetSpec[] = [
     signature: "4/4",
     bpm: 104,
     swing: 8,
+    kit: "acoustic-folk",
     rows: {
       kick: "X.....x.X.......",
       snare: "....X.......X...",

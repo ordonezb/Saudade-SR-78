@@ -1,4 +1,5 @@
 import { DEFAULT_DRONE, INTERVALS, type DroneParams } from "./drone";
+import { DEFAULT_SOUNDS, isValidSoundId } from "./sounds";
 import { clamp, clampBpm, clampSwing, emptyRow } from "./timing";
 import {
   DEFAULT_MASTER,
@@ -58,6 +59,12 @@ export function sanitizePattern(raw: unknown): Pattern | null {
     };
   });
 
+  const rawSounds = Array.isArray(raw["sounds"]) ? (raw["sounds"] as unknown[]) : [];
+  const sounds = TRACKS.map((_, t) => {
+    const v = rawSounds[t];
+    return isValidSoundId(v) ? v : (DEFAULT_SOUNDS[t] ?? "kick-cr78");
+  });
+
   return {
     id,
     name: name.slice(0, 40) || "Untitled",
@@ -67,6 +74,7 @@ export function sanitizePattern(raw: unknown): Pattern | null {
     swing: clampSwing(num(raw["swing"], 0)),
     steps,
     tracks,
+    sounds,
   };
 }
 
@@ -121,6 +129,7 @@ export function sanitizeDrone(raw: unknown): DroneParams {
   const interval = INTERVALS.find((i) => i.id === r["interval"])?.id ?? DEFAULT_DRONE.interval;
   return {
     on: false,
+    mode: r["mode"] === "cello" ? "cello" : "warm",
     root: clamp(Math.round(num(r["root"], DEFAULT_DRONE.root)), 0, 11),
     octave: r["octave"] === 3 ? 3 : 2,
     voice2: typeof r["voice2"] === "boolean" ? r["voice2"] : DEFAULT_DRONE.voice2,

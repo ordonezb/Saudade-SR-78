@@ -77,7 +77,7 @@ export function ExportDialog({ open, onOpenChange, pattern, master, drone }: Pro
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="border-2 border-border bg-card font-label sm:max-w-md">
+      <DialogContent className="max-h-[92dvh] overflow-y-auto border-2 border-border bg-card font-label sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="brand text-base">Export for GarageBand</DialogTitle>
           <DialogDescription className="text-ink-dim">

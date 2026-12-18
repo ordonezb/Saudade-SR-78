@@ -88,5 +88,6 @@ export function clonePattern(p: Pattern): Pattern {
     ...p,
     steps: p.steps.map((r) => [...r]),
     tracks: p.tracks.map((t) => ({ ...t })),
+    sounds: [...p.sounds],
   };
 }

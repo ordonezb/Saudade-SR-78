@@ -1,6 +1,7 @@
 import { buildChain, scheduleStep } from "./audio";
 import { APP_NAME } from "./brand";
 import { createDrone, type DroneParams } from "./drone";
+import { soundMidi } from "./sounds";
 import { audibleTracks, stepDuration, swingFraction, swingOffset } from "./timing";
 import { SIGNATURES, TRACKS, TRACK_COUNT, type MasterParams, type Pattern } from "./types";
 
@@ -152,8 +153,9 @@ export function buildMidi(pattern: Pattern, bars: number): Uint8Array<ArrayBuffe
         const def = TRACKS[t];
         if (v === 0 || !def || !audible[t]) continue;
         const velocity = v === 2 ? VELOCITY_ACCENT : VELOCITY_NORMAL;
-        events.push({ tick, order: 1, bytes: [0x99, def.midi, velocity] });
-        events.push({ tick: tick + NOTE_TICKS, order: 0, bytes: [0x89, def.midi, 0] });
+        const note = soundMidi(pattern.sounds[t], def.midi);
+        events.push({ tick, order: 1, bytes: [0x99, note, velocity] });
+        events.push({ tick: tick + NOTE_TICKS, order: 0, bytes: [0x89, note, 0] });
       }
     }
   }

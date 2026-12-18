@@ -6,6 +6,15 @@ import { DrumEngine } from "@/lib/drum/engine";
 import { DEFAULT_PATTERN, FACTORY_PRESETS } from "@/lib/drum/presets";
 import { generateRandom } from "@/lib/drum/random";
 import {
+  addSample,
+  deleteSample,
+  loadSamplePool,
+  renameSample as renameStoredSample,
+  SAMPLE_NAME_MAX,
+  type SampleInfo,
+} from "@/lib/drum/samples";
+import { DEFAULT_SOUNDS, KITS, sampleSoundId } from "@/lib/drum/sounds";
+import {
   loadDrone,
   loadMaster,
   loadUserPatterns,
@@ -35,6 +44,7 @@ export function useDrumMachine() {
   const [master, setMasterState] = useState<MasterParams>(DEFAULT_MASTER);
   const [drone, setDroneState] = useState<DroneParams>(DEFAULT_DRONE);
   const [userPatterns, setUserPatterns] = useState<Pattern[]>([]);
+  const [samples, setSamples] = useState<SampleInfo[]>([]);
   const [playing, setPlaying] = useState(false);
   const [currentStep, setCurrentStep] = useState(-1);
 
@@ -55,7 +65,17 @@ export function useDrumMachine() {
     if (m) setMasterState(m);
     const d = loadDrone();
     if (d) setDroneState(d);
+    // Uploaded samples are kept in this browser's IndexedDB.
+    let alive = true;
+    loadSamplePool()
+      .then((list) => {
+        if (alive) setSamples(list);
+      })
+      .catch(() => {
+        // storage unavailable: the pool simply starts empty
+      });
     return () => {
+      alive = false;
       engineRef.current?.dispose();
       engineRef.current = null;
     };
@@ -111,6 +131,68 @@ export function useDrumMachine() {
       tracks: p.tracks.map((t, i) => (i === track ? { ...t, ...patch } : t)),
     }));
   }, []);
+
+  /** Loads another sound on a track and lets you hear it. */
+  const setSound = useCallback(
+    (track: number, soundId: string) => {
+      setPattern((p) => ({ ...p, sounds: p.sounds.map((s, i) => (i === track ? soundId : s)) }));
+      if (!engine().playing) engine().preview(track, soundId);
+    },
+    [engine],
+  );
+
+  /** Loads a kit: one coherent sound per track. Steps and knobs stay as they are. */
+  const loadKit = useCallback((kitId: string) => {
+    const kit = KITS.find((k) => k.id === kitId);
+    if (kit) setPattern((p) => ({ ...p, sounds: [...kit.sounds] }));
+  }, []);
+
+  const addSamples = useCallback(async (files: File[]) => {
+    const added: SampleInfo[] = [];
+    const failed: string[] = [];
+    for (const file of files) {
+      try {
+        added.push(await addSample(file, newPatternId()));
+      } catch (err) {
+        failed.push(`${file.name}: ${err instanceof Error ? err.message : "could not be added"}`);
+      }
+    }
+    if (added.length > 0) {
+      setSamples((list) => [...list, ...added]);
+      toast.success(
+        added.length === 1 ? `Added "${added[0]?.name ?? ""}"` : `Added ${added.length} samples`,
+      );
+    }
+    for (const message of failed) toast.error(message);
+  }, []);
+
+  const renameSample = useCallback((id: string, name: string) => {
+    const clean = name.trim().slice(0, SAMPLE_NAME_MAX);
+    if (!clean) return;
+    setSamples((list) => list.map((s) => (s.id === id ? { ...s, name: clean } : s)));
+    renameStoredSample(id, clean).catch(() => {
+      toast.error("Couldn't save the new name in this browser.");
+    });
+  }, []);
+
+  const removeSample = useCallback((id: string) => {
+    const soundId = sampleSoundId(id);
+    setSamples((list) => list.filter((s) => s.id !== id));
+    // Tracks that were playing it go back to their original sound.
+    setPattern((p) =>
+      p.sounds.includes(soundId)
+        ? { ...p, sounds: p.sounds.map((s, i) => (s === soundId ? (DEFAULT_SOUNDS[i] ?? s) : s)) }
+        : p,
+    );
+    deleteSample(id).catch(() => {
+      toast.error("Couldn't delete the sample from this browser.");
+    });
+  }, []);
+
+  const auditionSample = useCallback(
+    (id: string) => engine().audition(sampleSoundId(id)),
+    [engine],
+  );
 
   const setBpm = useCallback((bpm: number) => {
     setPattern((p) => ({ ...p, bpm: clampBpm(bpm) }));
@@ -224,6 +306,13 @@ export function useDrumMachine() {
     drone,
     setDrone,
     userPatterns,
+    samples,
+    setSound,
+    loadKit,
+    addSamples,
+    renameSample,
+    removeSample,
+    auditionSample,
     playing,
     currentStep,
     isSaved,

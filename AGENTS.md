@@ -31,7 +31,8 @@ use the editor.
 
 ## Architecture
 
-- All sound is synthesized with the Web Audio API in `src/lib/drum/` (no audio files): live playback and the offline WAV render must go through the same `buildChain` / `scheduleStep` / `createDrone` code, so an export always sounds like the machine.
+- Built-in sounds are synthesized with the Web Audio API in `src/lib/drum/` (the app ships no audio files; `sounds.ts` is the catalogue, `voices.ts` the synthesis): live playback and the offline WAV render must go through the same `buildChain` / `scheduleStep` / `createDrone` code, so an export always sounds like the machine.
+- User-uploaded samples keep their file bytes in IndexedDB (`samples.ts`), never `localStorage`, and are played through the same `triggerVoice` path as built-in sounds so track controls and export apply to them.
 - Timing comes from the audio clock with a lookahead scheduler (`engine.ts`); never trigger notes from timers or React state.
 - Pure rhythm rules (tempo, swing, meters, MIDI, storage) stay free of React and are covered by `src/test/drum.test.ts`.
 - Patterns and settings persist in `localStorage` at the user's request; read it only in effects (SSR).

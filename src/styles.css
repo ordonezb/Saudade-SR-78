@@ -10,6 +10,8 @@
 @import "tw-animate-css";
 
 @custom-variant dark (&:is(.dark *));
+/* A phone held sideways: wide but very short. */
+@custom-variant compact (@media (orientation: landscape) and (max-height: 540px));
 
 /*
  * Design system: a 70s/80s analog drum machine.
@@ -553,13 +555,15 @@
   }
   .track-controls {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 26px 26px 34px 34px 34px;
+    --b: 26px;
+    --k: 34px;
+    grid-template-columns: 34px minmax(0, 1fr) var(--b) var(--b) var(--k) var(--k) var(--k);
     gap: 6px;
     align-items: center;
   }
   @media (min-width: 900px) {
     .track-row {
-      grid-template-columns: 296px minmax(0, 1fr);
+      grid-template-columns: 344px minmax(0, 1fr);
       gap: 12px;
       padding: 2px 0;
     }
@@ -730,5 +734,223 @@
   .hw-field:disabled {
     opacity: 0.45;
     cursor: not-allowed;
+  }
+}
+
+@layer components {
+  /* ---------- sound selectors ---------- */
+  .track-sound {
+    width: 100%;
+    padding: 0 4px;
+    font-size: 13px;
+    text-overflow: ellipsis;
+  }
+  .track-preview {
+    padding-left: 2px;
+    padding-right: 2px;
+  }
+  .seq-head-sound {
+    grid-column: span 2;
+  }
+  .silk[data-lit="true"] {
+    color: var(--led-amber);
+  }
+
+  /* ---------- sample pool ---------- */
+  .drop-zone {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding: 18px 12px;
+    border: 2px dashed var(--chassis-line);
+    border-radius: 6px;
+    background: var(--chassis-inset);
+    box-shadow: inset 0 1px 3px var(--shadow-color);
+    text-align: center;
+  }
+  .drop-zone[data-over="true"] {
+    border-color: var(--led-amber);
+    background: color-mix(in oklab, var(--led-amber) 10%, var(--chassis-inset));
+  }
+
+  /* ---------- rotate-your-phone screen ---------- */
+  .rotate-overlay {
+    display: none;
+  }
+  @media (max-width: 900px) and (orientation: portrait) {
+    .rotate-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background:
+        radial-gradient(ellipse at 50% 0%, oklch(0.3 0.03 60 / 0.6), transparent 60%), var(--room);
+    }
+  }
+  .rotate-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    max-width: 340px;
+    padding: 26px 20px;
+    text-align: center;
+    border: 1px solid var(--chassis-lo);
+    border-radius: 8px;
+    background: linear-gradient(180deg, var(--chassis-hi), var(--chassis) 30%);
+    box-shadow:
+      inset 0 1px 0 oklch(0.6 0.01 80 / 0.5),
+      0 24px 30px var(--shadow-color);
+  }
+  .rotate-phone {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    width: 46px;
+    height: 78px;
+    padding-bottom: 6px;
+    border: 3px solid var(--cap-cream);
+    border-radius: 8px;
+    background: var(--display-bg);
+    animation: rotate-phone 2.6s ease-in-out infinite;
+  }
+  @keyframes rotate-phone {
+    0%,
+    20% {
+      transform: rotate(0deg);
+    }
+    55%,
+    90% {
+      transform: rotate(-90deg);
+    }
+    100% {
+      transform: rotate(0deg);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .rotate-phone {
+      animation: none;
+      transform: rotate(-90deg);
+    }
+  }
+
+  /* ---------- touch screens: bigger targets ---------- */
+  @media (pointer: coarse) {
+    .track-controls {
+      --b: 32px;
+      --k: 36px;
+    }
+    .hw-btn[data-size="xs"] {
+      min-height: 32px;
+      min-width: 32px;
+    }
+    .knob[data-size="sm"] .knob-dial {
+      --size: 32px;
+    }
+    .hw-field {
+      height: 34px;
+    }
+    .step {
+      height: 40px;
+    }
+  }
+
+  /* ---------- a phone held sideways ---------- */
+  @media (orientation: landscape) and (max-height: 540px) {
+    .room {
+      align-items: flex-start;
+      padding: 0 4px 8px;
+    }
+    .wood {
+      display: none;
+    }
+    .chassis {
+      gap: 6px;
+      padding: 0 8px 8px;
+      border-radius: 0 0 8px 8px;
+    }
+    /* Play stays in reach while the panel scrolls underneath. */
+    .machine-top {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      margin: 0 -8px;
+      padding: 6px 8px;
+      background: var(--chassis-hi);
+      border-bottom: 1px solid var(--chassis-lo);
+      box-shadow: 0 6px 8px var(--shadow-color);
+    }
+    .led-display {
+      gap: 10px;
+      padding: 3px 8px;
+    }
+    .led-cell-label {
+      font-size: 8px;
+    }
+    .led-value {
+      font-size: 18px;
+    }
+    .led-value[data-size="sm"] {
+      font-size: 13px;
+      line-height: 18px;
+    }
+    .hw-btn[data-size="lg"] {
+      min-height: 40px;
+      min-width: 60px;
+      padding: 6px 10px;
+      font-size: 13px;
+    }
+    .module {
+      padding: 15px 8px 6px;
+    }
+    .track-row {
+      grid-template-columns: 266px minmax(0, 1fr);
+      gap: 8px;
+      padding: 3px 0;
+    }
+    .seq-head {
+      display: grid;
+    }
+    /* The sound menu takes the place of the audition button; tapping a step plays it. */
+    .track-preview {
+      display: none;
+    }
+    .seq-head-sound {
+      grid-column: span 1;
+    }
+    .track-controls {
+      --b: 30px;
+      --k: 30px;
+      gap: 5px;
+      grid-template-columns: minmax(0, 1fr) var(--b) var(--b) var(--k) var(--k) var(--k);
+    }
+    .hw-btn[data-size="xs"] {
+      min-height: 30px;
+      min-width: 30px;
+    }
+    .knob[data-size="sm"] .knob-dial {
+      --size: 28px;
+    }
+    /* No arrow here: the room goes to the sound's name. */
+    .track-sound {
+      appearance: none;
+      font-size: 12px;
+    }
+    .steps {
+      gap: 3px;
+    }
+    .steps > [data-start="true"] {
+      margin-left: 3px;
+    }
+    .steps > [data-start="true"]:first-child {
+      margin-left: 0;
+    }
+    .step {
+      height: 38px;
+    }
   }
 }
