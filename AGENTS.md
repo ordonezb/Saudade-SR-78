@@ -28,3 +28,10 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Architecture
+
+- All sound is synthesized with the Web Audio API in `src/lib/drum/` (no audio files): live playback and the offline WAV render must go through the same `buildChain` / `scheduleStep` / `createDrone` code, so an export always sounds like the machine.
+- Timing comes from the audio clock with a lookahead scheduler (`engine.ts`); never trigger notes from timers or React state.
+- Pure rhythm rules (tempo, swing, meters, MIDI, storage) stay free of React and are covered by `src/test/drum.test.ts`.
+- Patterns and settings persist in `localStorage` at the user's request; read it only in effects (SSR).

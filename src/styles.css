@@ -12,24 +12,18 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
- * Design system definition.
- *
- * The design lives in this file: oklch color tokens on the shadcn variables
- * (--background, --foreground, --primary, --secondary, --muted, --accent, ...) plus
- * new tokens as needed, font tokens, and custom styles and animations.
- *
- * The @theme inline block maps CSS custom properties to Tailwind utility
- * classes (e.g. --color-primary -> bg-primary, text-primary).
- *
- * The :root and .dark blocks define the actual color values using oklch.
- * All colors MUST use oklch format.
- *
- * To add a new semantic color:
- * 1. Add the variable to :root (light value) and .dark (dark value)
- * 2. Register it in @theme inline as --color-<name>: var(--<name>)
+ * Design system: a 70s/80s analog drum machine.
+ * Charcoal chassis, wood side cheeks, cream silkscreen, coloured step caps
+ * (red / orange / yellow / cream) and red + amber LEDs.
+ * All colors are oklch tokens; components use the classes at the bottom of this file.
  */
 
 @theme inline {
+  --font-label: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --font-display: "Share Tech Mono", ui-monospace, monospace;
+  --font-brand: "Michroma", "Barlow Condensed", sans-serif;
+  --font-sans: "Barlow Condensed", "Arial Narrow", sans-serif;
+
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -70,78 +64,77 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
+
+  --color-chassis: var(--chassis);
+  --color-ink: var(--ink);
+  --color-ink-dim: var(--ink-dim);
+  --color-led-red: var(--led-red);
+  --color-led-amber: var(--led-amber);
 }
 
 :root {
-  --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.129 0.042 264.695);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.129 0.042 264.695);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.129 0.042 264.695);
-  --primary: oklch(0.208 0.042 265.755);
-  --primary-foreground: oklch(0.984 0.003 247.858);
-  --secondary: oklch(0.968 0.007 247.896);
-  --secondary-foreground: oklch(0.208 0.042 265.755);
-  --muted: oklch(0.968 0.007 247.896);
-  --muted-foreground: oklch(0.554 0.046 257.417);
-  --accent: oklch(0.968 0.007 247.896);
-  --accent-foreground: oklch(0.208 0.042 265.755);
-  --destructive: oklch(0.577 0.245 27.325);
-  --destructive-foreground: oklch(0.984 0.003 247.858);
-  --border: oklch(0.929 0.013 255.508);
-  --input: oklch(0.929 0.013 255.508);
-  --ring: oklch(0.704 0.04 256.788);
-  --chart-1: oklch(0.646 0.222 41.116);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.398 0.07 227.392);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
-  --sidebar: oklch(0.984 0.003 247.858);
-  --sidebar-foreground: oklch(0.129 0.042 264.695);
-  --sidebar-primary: oklch(0.208 0.042 265.755);
-  --sidebar-primary-foreground: oklch(0.984 0.003 247.858);
-  --sidebar-accent: oklch(0.968 0.007 247.896);
-  --sidebar-accent-foreground: oklch(0.208 0.042 265.755);
-  --sidebar-border: oklch(0.929 0.013 255.508);
-  --sidebar-ring: oklch(0.704 0.04 256.788);
-}
-
-.dark {
   color-scheme: dark;
-  --background: oklch(0.129 0.042 264.695);
-  --foreground: oklch(0.984 0.003 247.858);
-  --card: oklch(0.208 0.042 265.755);
-  --card-foreground: oklch(0.984 0.003 247.858);
-  --popover: oklch(0.208 0.042 265.755);
-  --popover-foreground: oklch(0.984 0.003 247.858);
-  --primary: oklch(0.929 0.013 255.508);
-  --primary-foreground: oklch(0.208 0.042 265.755);
-  --secondary: oklch(0.279 0.041 260.031);
-  --secondary-foreground: oklch(0.984 0.003 247.858);
-  --muted: oklch(0.279 0.041 260.031);
-  --muted-foreground: oklch(0.704 0.04 256.788);
-  --accent: oklch(0.279 0.041 260.031);
-  --accent-foreground: oklch(0.984 0.003 247.858);
-  --destructive: oklch(0.704 0.191 22.216);
-  --destructive-foreground: oklch(0.984 0.003 247.858);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.551 0.027 264.364);
-  --chart-1: oklch(0.488 0.243 264.376);
-  --chart-2: oklch(0.696 0.17 162.48);
-  --chart-3: oklch(0.769 0.188 70.08);
-  --chart-4: oklch(0.627 0.265 303.9);
-  --chart-5: oklch(0.645 0.246 16.439);
-  --sidebar: oklch(0.208 0.042 265.755);
-  --sidebar-foreground: oklch(0.984 0.003 247.858);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.984 0.003 247.858);
-  --sidebar-accent: oklch(0.279 0.041 260.031);
-  --sidebar-accent-foreground: oklch(0.984 0.003 247.858);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.551 0.027 264.364);
+  --radius: 0.375rem;
+
+  /* hardware palette */
+  --room: oklch(0.17 0.012 55);
+  --chassis: oklch(0.27 0.006 80);
+  --chassis-hi: oklch(0.33 0.007 80);
+  --chassis-lo: oklch(0.16 0.006 80);
+  --chassis-inset: oklch(0.235 0.006 80);
+  --chassis-line: oklch(0.4 0.008 80);
+  --ink: oklch(0.91 0.03 90);
+  --ink-dim: oklch(0.72 0.03 85);
+  --wood: oklch(0.43 0.085 55);
+  --wood-dark: oklch(0.29 0.065 48);
+  --wood-light: oklch(0.52 0.095 62);
+  --led-red: oklch(0.66 0.25 27);
+  --led-amber: oklch(0.84 0.17 78);
+  --led-off: oklch(0.27 0.06 27);
+  --display-bg: oklch(0.13 0.03 25);
+  --display-ghost: oklch(0.24 0.08 27);
+  --cap-red: oklch(0.56 0.18 28);
+  --cap-orange: oklch(0.7 0.16 55);
+  --cap-yellow: oklch(0.84 0.14 93);
+  --cap-cream: oklch(0.9 0.035 90);
+  --cap-dark: oklch(0.36 0.008 80);
+  --cap-ink: oklch(0.18 0.01 80);
+  --knob: oklch(0.2 0.005 80);
+  --shadow-color: oklch(0.08 0.01 60 / 0.65);
+
+  /* shadcn tokens mapped onto the hardware palette */
+  --background: var(--room);
+  --foreground: var(--ink);
+  --card: var(--chassis);
+  --card-foreground: var(--ink);
+  --popover: var(--chassis-hi);
+  --popover-foreground: var(--ink);
+  --primary: var(--cap-orange);
+  --primary-foreground: var(--cap-ink);
+  --secondary: var(--chassis-hi);
+  --secondary-foreground: var(--ink);
+  --muted: var(--chassis-inset);
+  --muted-foreground: var(--ink-dim);
+  --accent: var(--chassis-hi);
+  --accent-foreground: var(--ink);
+  --destructive: var(--cap-red);
+  --destructive-foreground: var(--ink);
+  --border: var(--chassis-line);
+  --input: var(--chassis-line);
+  --ring: var(--led-amber);
+  --chart-1: var(--cap-red);
+  --chart-2: var(--cap-orange);
+  --chart-3: var(--cap-yellow);
+  --chart-4: var(--cap-cream);
+  --chart-5: var(--led-amber);
+  --sidebar: var(--chassis);
+  --sidebar-foreground: var(--ink);
+  --sidebar-primary: var(--cap-orange);
+  --sidebar-primary-foreground: var(--cap-ink);
+  --sidebar-accent: var(--chassis-hi);
+  --sidebar-accent-foreground: var(--ink);
+  --sidebar-border: var(--chassis-line);
+  --sidebar-ring: var(--led-amber);
 }
 
 @layer base {
@@ -152,5 +145,590 @@
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
+    font-family: var(--font-label);
+  }
+}
+
+@layer components {
+  /* ---------- room and cabinet ---------- */
+  .room {
+    min-height: 100dvh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 8px;
+    background:
+      radial-gradient(ellipse at 50% 0%, oklch(0.3 0.03 60 / 0.55), transparent 60%), var(--room);
+  }
+
+  .machine {
+    display: flex;
+    width: 100%;
+    max-width: 1256px;
+    filter: drop-shadow(0 24px 30px var(--shadow-color));
+  }
+
+  .wood {
+    display: none;
+    width: 30px;
+    flex-shrink: 0;
+    background:
+      repeating-linear-gradient(
+        92deg,
+        transparent 0 5px,
+        oklch(0.2 0.05 45 / 0.35) 5px 6px,
+        transparent 6px 11px,
+        oklch(0.6 0.09 65 / 0.14) 11px 12px
+      ),
+      linear-gradient(90deg, var(--wood-dark), var(--wood) 35%, var(--wood-light) 60%, var(--wood-dark));
+    box-shadow: inset 0 2px 0 oklch(0.7 0.08 65 / 0.3), inset 0 -3px 0 oklch(0.1 0.02 45 / 0.6);
+  }
+  .wood[data-side="left"] {
+    border-radius: 10px 0 0 10px;
+  }
+  .wood[data-side="right"] {
+    border-radius: 0 10px 10px 0;
+  }
+  @media (min-width: 768px) {
+    .wood {
+      display: block;
+    }
+  }
+
+  .chassis {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 10px;
+    background: linear-gradient(180deg, var(--chassis-hi), var(--chassis) 30%, var(--chassis));
+    border: 1px solid var(--chassis-lo);
+    border-radius: 8px;
+    box-shadow:
+      inset 0 1px 0 oklch(0.6 0.01 80 / 0.5),
+      inset 0 -2px 0 var(--chassis-lo);
+  }
+  @media (min-width: 768px) {
+    .chassis {
+      border-radius: 0;
+      padding: 12px 14px;
+    }
+  }
+
+  .module {
+    position: relative;
+    padding: 16px 10px 8px;
+    border: 1px solid var(--chassis-line);
+    border-radius: 6px;
+    background: var(--chassis-inset);
+    box-shadow: inset 0 1px 3px var(--shadow-color);
+  }
+  .module-title {
+    position: absolute;
+    top: 3px;
+    left: 9px;
+  }
+
+  .silk {
+    font-family: var(--font-label);
+    font-weight: 600;
+    font-size: 10px;
+    line-height: 1;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink-dim);
+  }
+
+  .brand {
+    font-family: var(--font-brand);
+    color: var(--ink);
+    letter-spacing: 0.04em;
+    line-height: 1;
+  }
+  .brand-stripes {
+    display: flex;
+    gap: 3px;
+  }
+  .brand-stripes span {
+    width: 22px;
+    height: 5px;
+    border-radius: 1px;
+  }
+
+  /* ---------- LED display ---------- */
+  .led-display {
+    display: flex;
+    align-items: stretch;
+    gap: 14px;
+    padding: 6px 12px;
+    border-radius: 5px;
+    background: linear-gradient(180deg, oklch(0.09 0.02 25), var(--display-bg));
+    border: 2px solid var(--chassis-lo);
+    box-shadow:
+      inset 0 2px 8px oklch(0 0 0 / 0.8),
+      0 1px 0 oklch(0.55 0.01 80 / 0.4);
+    font-family: var(--font-display);
+    color: var(--led-red);
+    text-shadow:
+      0 0 6px color-mix(in oklab, var(--led-red) 80%, transparent),
+      0 0 14px color-mix(in oklab, var(--led-red) 45%, transparent);
+  }
+  .led-cell {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 3px;
+    min-width: 0;
+  }
+  .led-cell-label {
+    font-family: var(--font-label);
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    color: color-mix(in oklab, var(--led-red) 55%, var(--display-bg));
+    text-shadow: none;
+  }
+  .led-value {
+    font-size: 26px;
+    line-height: 1;
+    white-space: nowrap;
+  }
+  .led-value[data-size="sm"] {
+    font-size: 17px;
+    line-height: 26px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* ---------- chunky buttons ---------- */
+  .hw-btn {
+    --cap: var(--cap-cream);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 30px;
+    padding: 5px 10px;
+    font-family: var(--font-label);
+    font-weight: 700;
+    font-size: 12px;
+    line-height: 1;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: var(--cap-ink);
+    background: linear-gradient(180deg, color-mix(in oklab, var(--cap) 82%, white), var(--cap) 55%);
+    border: 1px solid var(--chassis-lo);
+    border-radius: 5px;
+    box-shadow:
+      0 4px 0 color-mix(in oklab, var(--cap) 55%, black),
+      0 6px 7px var(--shadow-color),
+      inset 0 1px 0 oklch(1 0 0 / 0.45);
+    cursor: pointer;
+    user-select: none;
+    transition:
+      transform 0.04s,
+      box-shadow 0.04s,
+      filter 0.1s;
+  }
+  .hw-btn:hover {
+    filter: brightness(1.06);
+  }
+  .hw-btn:active,
+  .hw-btn[data-down="true"] {
+    transform: translateY(3px);
+    box-shadow:
+      0 1px 0 color-mix(in oklab, var(--cap) 55%, black),
+      0 2px 3px var(--shadow-color),
+      inset 0 1px 0 oklch(1 0 0 / 0.3);
+  }
+  .hw-btn:disabled {
+    cursor: not-allowed;
+    filter: saturate(0.3) brightness(0.6);
+  }
+  .hw-btn:focus-visible,
+  .step:focus-visible,
+  .knob:focus-visible,
+  .hw-field:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  .hw-btn[data-tone="red"] {
+    --cap: var(--cap-red);
+    color: var(--ink);
+  }
+  .hw-btn[data-tone="orange"] {
+    --cap: var(--cap-orange);
+  }
+  .hw-btn[data-tone="yellow"] {
+    --cap: var(--cap-yellow);
+  }
+  .hw-btn[data-tone="dark"] {
+    --cap: var(--cap-dark);
+    color: var(--ink);
+  }
+  .hw-btn[data-size="lg"] {
+    min-height: 52px;
+    min-width: 96px;
+    font-size: 15px;
+    padding: 8px 16px;
+  }
+  .hw-btn[data-size="xs"] {
+    min-height: 26px;
+    min-width: 26px;
+    padding: 3px 4px;
+    font-size: 11px;
+    border-radius: 4px;
+    box-shadow:
+      0 3px 0 color-mix(in oklab, var(--cap) 55%, black),
+      0 4px 4px var(--shadow-color),
+      inset 0 1px 0 oklch(1 0 0 / 0.35);
+  }
+  .hw-btn[data-size="xs"]:active,
+  .hw-btn[data-size="xs"][data-down="true"] {
+    transform: translateY(2px);
+    box-shadow:
+      0 1px 0 color-mix(in oklab, var(--cap) 55%, black),
+      0 1px 2px var(--shadow-color);
+  }
+
+  .lamp {
+    width: 9px;
+    height: 9px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: var(--led-off);
+    box-shadow: 0 0 0 1.5px oklch(0.12 0 0);
+  }
+  .lamp[data-on="true"] {
+    background: var(--led-red);
+    box-shadow:
+      0 0 0 1.5px oklch(0.12 0 0),
+      0 0 7px var(--led-red),
+      0 0 14px color-mix(in oklab, var(--led-red) 60%, transparent);
+  }
+  .lamp[data-on="true"][data-color="amber"] {
+    background: var(--led-amber);
+    box-shadow:
+      0 0 0 1.5px oklch(0.12 0 0),
+      0 0 7px var(--led-amber),
+      0 0 14px color-mix(in oklab, var(--led-amber) 60%, transparent);
+  }
+
+  /* ---------- fields ---------- */
+  .hw-field {
+    height: 30px;
+    min-width: 0;
+    padding: 0 8px;
+    font-family: var(--font-display);
+    font-size: 14px;
+    color: var(--led-amber);
+    background: var(--display-bg);
+    border: 2px solid var(--chassis-lo);
+    border-radius: 4px;
+    box-shadow: inset 0 2px 5px oklch(0 0 0 / 0.7);
+  }
+  select.hw-field {
+    cursor: pointer;
+  }
+  select.hw-field option,
+  select.hw-field optgroup {
+    background: var(--chassis-lo);
+    color: var(--ink);
+  }
+
+  .hw-slider {
+    appearance: none;
+    width: 100%;
+    height: 22px;
+    background: transparent;
+    cursor: pointer;
+  }
+  .hw-slider::-webkit-slider-runnable-track {
+    height: 6px;
+    border-radius: 3px;
+    background: var(--chassis-lo);
+    box-shadow: inset 0 1px 2px oklch(0 0 0 / 0.8), 0 1px 0 oklch(0.5 0.01 80 / 0.4);
+  }
+  .hw-slider::-moz-range-track {
+    height: 6px;
+    border-radius: 3px;
+    background: var(--chassis-lo);
+    box-shadow: inset 0 1px 2px oklch(0 0 0 / 0.8);
+  }
+  .hw-slider::-webkit-slider-thumb {
+    appearance: none;
+    width: 16px;
+    height: 24px;
+    margin-top: -9px;
+    border-radius: 3px;
+    border: 1px solid var(--chassis-lo);
+    background: linear-gradient(
+      180deg,
+      var(--cap-cream) 0 42%,
+      var(--cap-red) 42% 58%,
+      color-mix(in oklab, var(--cap-cream) 80%, black) 58%
+    );
+    box-shadow: 0 3px 4px var(--shadow-color);
+  }
+  .hw-slider::-moz-range-thumb {
+    width: 16px;
+    height: 24px;
+    border-radius: 3px;
+    border: 1px solid var(--chassis-lo);
+    background: linear-gradient(
+      180deg,
+      var(--cap-cream) 0 42%,
+      var(--cap-red) 42% 58%,
+      color-mix(in oklab, var(--cap-cream) 80%, black) 58%
+    );
+    box-shadow: 0 3px 4px var(--shadow-color);
+  }
+  .hw-slider:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  /* ---------- knobs ---------- */
+  .knob {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    border-radius: 6px;
+    cursor: ns-resize;
+    touch-action: none;
+    user-select: none;
+  }
+  .knob-dial {
+    --size: 42px;
+    position: relative;
+    width: var(--size);
+    height: var(--size);
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at 35% 28%, oklch(0.5 0.008 80), var(--knob) 62%, oklch(0.12 0.004 80));
+    box-shadow:
+      0 0 0 3px var(--chassis-lo),
+      0 0 0 4px oklch(0.5 0.01 80 / 0.35),
+      0 5px 7px var(--shadow-color);
+  }
+  .knob[data-size="sm"] .knob-dial {
+    --size: 28px;
+  }
+  .knob-pointer {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+  }
+  .knob-pointer::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 50%;
+    width: 3px;
+    height: 38%;
+    margin-left: -1.5px;
+    border-radius: 2px;
+    background: var(--cap-cream);
+  }
+  .knob[data-tone="orange"] .knob-pointer::after {
+    background: var(--cap-orange);
+  }
+  .knob-value {
+    font-family: var(--font-display);
+    font-size: 11px;
+    line-height: 1;
+    color: var(--led-amber);
+  }
+
+  /* ---------- sequencer ---------- */
+  .track-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+    align-items: center;
+    padding: 4px 0;
+  }
+  .track-controls {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 26px 26px 34px 34px 34px;
+    gap: 6px;
+    align-items: center;
+  }
+  @media (min-width: 900px) {
+    .track-row {
+      grid-template-columns: 296px minmax(0, 1fr);
+      gap: 12px;
+      padding: 2px 0;
+    }
+  }
+  .seq-head {
+    display: none;
+  }
+  @media (min-width: 900px) {
+    .seq-head {
+      display: grid;
+    }
+  }
+  .knob-slot {
+    display: flex;
+    justify-content: center;
+  }
+
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+    gap: 3px;
+  }
+  @media (min-width: 640px) {
+    .steps {
+      gap: 5px;
+    }
+  }
+  .steps > [data-start="true"] {
+    margin-left: 5px;
+  }
+  .steps > [data-start="true"]:first-child {
+    margin-left: 0;
+  }
+
+  .step-num {
+    font-family: var(--font-display);
+    font-size: 10px;
+    line-height: 1;
+    text-align: center;
+    color: var(--ink-dim);
+    padding-bottom: 1px;
+  }
+  .step-num[data-play="true"] {
+    color: var(--led-amber);
+    text-shadow: 0 0 6px var(--led-amber);
+  }
+
+  .step {
+    --cap: var(--cap-cream);
+    position: relative;
+    display: flex;
+    justify-content: center;
+    height: 36px;
+    padding: 5px 0 0;
+    border: 1px solid var(--chassis-lo);
+    border-radius: 4px;
+    background: linear-gradient(180deg, color-mix(in oklab, var(--cap) 80%, white), var(--cap) 60%);
+    box-shadow:
+      0 3px 0 color-mix(in oklab, var(--cap) 50%, black),
+      0 5px 5px var(--shadow-color),
+      inset 0 1px 0 oklch(1 0 0 / 0.4);
+    cursor: pointer;
+    filter: saturate(0.6) brightness(0.62);
+    transition:
+      transform 0.04s,
+      filter 0.06s;
+  }
+  .step[data-g="0"] {
+    --cap: var(--cap-red);
+  }
+  .step[data-g="1"] {
+    --cap: var(--cap-orange);
+  }
+  .step[data-g="2"] {
+    --cap: var(--cap-yellow);
+  }
+  .step[data-g="3"] {
+    --cap: var(--cap-cream);
+  }
+  .step:hover {
+    filter: saturate(0.75) brightness(0.78);
+  }
+  .step[data-v="1"],
+  .step[data-v="2"] {
+    transform: translateY(2px);
+    filter: none;
+    box-shadow:
+      0 1px 0 color-mix(in oklab, var(--cap) 50%, black),
+      0 2px 3px var(--shadow-color),
+      inset 0 1px 0 oklch(1 0 0 / 0.4);
+  }
+  .step[data-play="true"] {
+    filter: saturate(0.9) brightness(1.05);
+  }
+  .step[data-play="true"][data-v="1"],
+  .step[data-play="true"][data-v="2"] {
+    filter: brightness(1.3);
+  }
+  .step-led {
+    width: 10px;
+    height: 5px;
+    border-radius: 2px;
+    background: var(--led-off);
+    box-shadow: 0 0 0 2px oklch(0.12 0 0);
+  }
+  .step[data-v="1"] .step-led {
+    background: var(--led-red);
+    box-shadow:
+      0 0 0 2px oklch(0.12 0 0),
+      0 0 6px 1px var(--led-red);
+  }
+  .step[data-v="2"] .step-led {
+    width: 14px;
+    height: 9px;
+    background: var(--led-amber);
+    box-shadow:
+      0 0 0 2px oklch(0.12 0 0),
+      0 0 8px 2px var(--led-amber);
+  }
+  .step[data-play="true"] .step-led {
+    filter: brightness(1.5);
+  }
+}
+
+@layer components {
+  /* ---------- chunky toggle switch ---------- */
+  .hw-switch {
+    position: relative;
+    width: 54px;
+    height: 28px;
+    flex-shrink: 0;
+    border-radius: 5px;
+    border: 2px solid var(--chassis-lo);
+    background: linear-gradient(180deg, oklch(0.1 0.004 80), oklch(0.18 0.005 80));
+    box-shadow:
+      inset 0 2px 5px oklch(0 0 0 / 0.8),
+      0 1px 0 oklch(0.55 0.01 80 / 0.4);
+    cursor: pointer;
+  }
+  .hw-switch:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  .hw-switch-lever {
+    position: absolute;
+    top: 1px;
+    left: 1px;
+    width: 26px;
+    height: 22px;
+    border-radius: 3px;
+    background:
+      repeating-linear-gradient(90deg, transparent 0 3px, oklch(0 0 0 / 0.22) 3px 4px),
+      linear-gradient(180deg, color-mix(in oklab, var(--cap-cream) 85%, white), var(--cap-cream) 55%);
+    box-shadow:
+      0 2px 0 color-mix(in oklab, var(--cap-cream) 50%, black),
+      0 3px 4px var(--shadow-color);
+    transition: transform 0.09s ease-out;
+  }
+  .hw-switch[aria-checked="true"] .hw-switch-lever {
+    transform: translateX(22px);
+    background:
+      repeating-linear-gradient(90deg, transparent 0 3px, oklch(0 0 0 / 0.22) 3px 4px),
+      linear-gradient(180deg, color-mix(in oklab, var(--cap-orange) 85%, white), var(--cap-orange) 55%);
+    box-shadow:
+      0 2px 0 color-mix(in oklab, var(--cap-orange) 50%, black),
+      0 3px 4px var(--shadow-color);
+  }
+  .hw-field:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
   }
 }
